@@ -1,0 +1,52 @@
+@model List<VetKlinik.Models.Veterinarian>
+@{
+    ViewData["Title"] = "Hekimler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Hekimler</h1>
+    <a asp-action="Create" class="btn btn-primary">Yeni Hekim</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Henüz hekim eklenmemiş.</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Hekim</th>
+                <th>Klinik</th>
+                <th>Uzmanlık</th>
+                <th>Hizmetler</th>
+                <th>Müsaitlik</th>
+                <th>Hesap</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.FullName</td>
+                    <td>@item.Clinic?.Name</td>
+                    <td>@string.Join(", ", item.VeterinarianSpecialties.Select(vs => vs.Specialty!.Name).OrderBy(n => n))</td>
+                    <td>@string.Join(", ", item.VeterinarianServices.Select(vs => vs.Service!.Name).OrderBy(n => n))</td>
+                    <td class="small">
+                        @foreach (var slot in item.AvailabilitySlots.OrderBy(s => TurkishDays.Ordered.ToList().IndexOf(s.DayOfWeek)).ThenBy(s => s.StartTime))
+                        {
+                            <div>@TurkishDays.ShortName(slot.DayOfWeek) @slot.StartTime.ToString("HH\\:mm")-@slot.EndTime.ToString("HH\\:mm")</div>
+                        }
+                    </td>
+                    <td>@(item.User?.Email ?? "—")</td>
+                    <td class="text-end">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

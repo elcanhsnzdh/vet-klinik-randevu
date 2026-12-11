@@ -1,0 +1,44 @@
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+}
+
+<h1 class="h3 mb-3">Yönetim Paneli</h1>
+
+<div class="row g-3">
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Klinikler</h2>
+                <p class="card-text">Klinik bilgilerini ve çalışma saatlerini yönetin.</p>
+                <a asp-area="Admin" asp-controller="Clinics" asp-action="Index" class="btn btn-primary">Kliniklere git</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Hizmetler</h2>
+                <p class="card-text">Sunulan hizmetleri, sürelerini ve ücretlerini yönetin.</p>
+                <a asp-area="Admin" asp-controller="Services" asp-action="Index" class="btn btn-primary">Hizmetlere git</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Uzmanlıklar</h2>
+                <p class="card-text">Hekimlere atanacak uzmanlık alanlarını yönetin.</p>
+                <a asp-area="Admin" asp-controller="Specialties" asp-action="Index" class="btn btn-primary">Uzmanlıklara git</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Hekimler</h2>
+                <p class="card-text">Hekimleri, müsaitliklerini ve giriş hesaplarını yönetin.</p>
+                <a asp-area="Admin" asp-controller="Veterinarians" asp-action="Index" class="btn btn-primary">Hekimlere git</a>
+            </div>
+        </div>
+    </div>
+</div>

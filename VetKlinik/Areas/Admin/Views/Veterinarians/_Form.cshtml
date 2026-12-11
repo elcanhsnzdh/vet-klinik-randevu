@@ -1,0 +1,93 @@
+@model VeterinarianFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<input type="hidden" asp-for="Id" />
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="FullName" class="form-label"></label>
+        <input asp-for="FullName" class="form-control" />
+        <span asp-validation-for="FullName" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="ClinicId" class="form-label"></label>
+        <select asp-for="ClinicId" asp-items="Model.Clinics" class="form-select">
+            <option value="0">Klinik seçiniz</option>
+        </select>
+        <span asp-validation-for="ClinicId" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <h2 class="h6">Uzmanlık Alanları</h2>
+        @foreach (var item in Model.Specialties)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="SelectedSpecialtyIds" value="@item.Value" id="spec_@item.Value" checked="@item.Selected" />
+                <label class="form-check-label" for="spec_@item.Value">@item.Text</label>
+            </div>
+        }
+    </div>
+    <div class="col-md-6 mb-3">
+        <h2 class="h6">Verebildiği Hizmetler</h2>
+        <div class="form-text mb-1">Yalnızca hekimin kliniğinin hizmetleri seçilebilir.</div>
+        @foreach (var item in Model.Services)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="SelectedServiceIds" value="@item.Value" id="svc_@item.Value" checked="@item.Selected" />
+                <label class="form-check-label" for="svc_@item.Value">@item.Text</label>
+            </div>
+        }
+    </div>
+</div>
+
+<h2 class="h5 mt-3">Müsaitlik Saatleri</h2>
+<div class="form-text mb-1">Her gün için bir aralık girilebilir. Aralık, klinik çalışma saatleri içinde olmalıdır.</div>
+<table class="table align-middle">
+    <thead>
+        <tr><th>Gün</th><th>Müsait</th><th>Başlangıç</th><th>Bitiş</th></tr>
+    </thead>
+    <tbody>
+        @for (var i = 0; i < Model.Availability.Count; i++)
+        {
+            <tr>
+                <td>
+                    <input type="hidden" asp-for="Availability[i].Day" />
+                    @TurkishDays.Name(Model.Availability[i].Day)
+                </td>
+                <td><input asp-for="Availability[i].Enabled" class="form-check-input" /></td>
+                <td>
+                    <input asp-for="Availability[i].StartTime" asp-format="{0:HH:mm}" type="time" class="form-control form-control-sm" />
+                    <span asp-validation-for="Availability[i].StartTime" class="text-danger"></span>
+                </td>
+                <td>
+                    <input asp-for="Availability[i].EndTime" asp-format="{0:HH:mm}" type="time" class="form-control form-control-sm" />
+                    <span asp-validation-for="Availability[i].EndTime" class="text-danger"></span>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2 class="h5 mt-3">Giriş Hesabı</h2>
+@if (Model.LinkedEmail is not null)
+{
+    <p>Bu hekim <strong>@Model.LinkedEmail</strong> hesabına bağlı (Veteriner rolü).</p>
+}
+else
+{
+    <div class="form-text mb-2">İsteğe bağlı. Doldurursanız hekim için Veteriner rolünde bir giriş hesabı oluşturulur.</div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="AccountEmail" class="form-label"></label>
+            <input asp-for="AccountEmail" class="form-control" autocomplete="off" />
+            <span asp-validation-for="AccountEmail" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="AccountPassword" class="form-label"></label>
+            <input asp-for="AccountPassword" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="AccountPassword" class="text-danger"></span>
+        </div>
+    </div>
+}

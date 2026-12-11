@@ -1,7 +1,11 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +29,12 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
 });
 
+// İş kuralları Services/ klasöründeki servislerde; controller'lar bunları çağırır.
+builder.Services.AddScoped<IServiceCatalogService, ServiceCatalogService>();
+builder.Services.AddScoped<IClinicService, ClinicService>();
+builder.Services.AddScoped<ISpecialtyService, SpecialtyService>();
+builder.Services.AddScoped<IVeterinarianService, VeterinarianManagementService>();
+
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
@@ -45,12 +55,28 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Formlardan gelen sayıları (ör. ücret 750.50) bilgisayarın diline göre değil her zaman aynı biçimde okur.
+// Tarayıcıdaki number alanları ondalığı her zaman nokta ile gönderir; Türkçe kültürde nokta binlik ayracı sayılıp 750.50 yanlışlıkla 75050 olurdu.
+var invariantCultures = new[] { CultureInfo.InvariantCulture };
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(CultureInfo.InvariantCulture),
+    SupportedCultures = invariantCultures,
+    SupportedUICultures = invariantCultures
+});
+
 app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}")
+    .WithStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
