@@ -58,6 +58,13 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .WithMany(c => c.Veterinarians)
                 .HasForeignKey(v => v.ClinicId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasOne(v => v.User)
+                .WithMany()
+                .HasForeignKey(v => v.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasIndex(v => v.UserId);
         });
 
         builder.Entity<Specialty>(e =>

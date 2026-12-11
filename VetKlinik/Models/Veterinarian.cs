@@ -16,6 +16,10 @@ public class Veterinarian
     public int ClinicId { get; set; }
     public Clinic? Clinic { get; set; }
 
+    /// <summary>Hekimin giriş yaptığı Identity kullanıcısı (varsa).</summary>
+    public string? UserId { get; set; }
+    public ApplicationUser? User { get; set; }
+
     public ICollection<VeterinarianSpecialty> VeterinarianSpecialties { get; set; } = new List<VeterinarianSpecialty>();
     public ICollection<VeterinarianService> VeterinarianServices { get; set; } = new List<VeterinarianService>();
     public ICollection<AvailabilitySlot> AvailabilitySlots { get; set; } = new List<AvailabilitySlot>();

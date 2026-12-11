@@ -8,5 +8,6 @@ Stack: ASP.NET Core MVC (.NET 10), C#, EF Core Code First + SQLite, ASP.NET Core
 - Kullanıcı kimliği HER ZAMAN oturumdan (claims) alınır. Başka kullanıcının kaydı istenirse 404 dön.
 - Parola/anahtar/token kodda veya depoda olmasın (ödevdeki admin hesabı hariç).
 - Küçük adımlarla ilerle, her değişiklikten sonra dotnet build çalıştır. İstenmeyen paket ekleme, mimariyi değiştirme.
-- Randevu çakışması: yeni.Baslangic < mevcut.Bitis && yeni.Bitis > mevcut.Baslangic (yalnızca Bekliyor ve Onaylandı randevulara karşı). Süre çakışmaya dahildir.
+- Randevu çakışması: aynı Date içinde yeni.StartTime < mevcut.EndTime && yeni.EndTime > mevcut.StartTime (yalnızca Pending ve Approved randevulara karşı; durumlar: Pending, Approved, Rejected, Completed, Cancelled). Süre çakışmaya dahildir.
+- Varlık adları: Service, Vaccination, AvailabilitySlot; ExaminationNote ayrı tablo (Appointment ile bire-bir). Appointment'ta Date (DateOnly), StartTime ve EndTime (TimeOnly).
 - Randevu, hekimin o günkü müsaitlik aralığına ve kliniğin çalışma saatine tamamen sığmalı; hekim seçilen hizmeti vermeli; geçmiş zamana randevu olmaz.

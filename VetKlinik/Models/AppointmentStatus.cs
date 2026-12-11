@@ -14,5 +14,8 @@ public enum AppointmentStatus
     Rejected = 2,
 
     [Display(Name = "Tamamlandı")]
-    Completed = 3
+    Completed = 3,
+
+    [Display(Name = "İptal Edildi")]
+    Cancelled = 4
 }
