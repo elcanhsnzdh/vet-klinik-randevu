@@ -5,7 +5,7 @@
 <h1 class="h3 mb-3">Yönetim Paneli</h1>
 
 <div class="row g-3">
-    <div class="col-md-6 col-lg-3">
+    <div class="col-md-6 col-lg-4">
         <div class="card h-100">
             <div class="card-body">
                 <h2 class="h5 card-title">Klinikler</h2>
@@ -14,7 +14,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-6 col-lg-3">
+    <div class="col-md-6 col-lg-4">
         <div class="card h-100">
             <div class="card-body">
                 <h2 class="h5 card-title">Hizmetler</h2>
@@ -23,7 +23,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-6 col-lg-3">
+    <div class="col-md-6 col-lg-4">
         <div class="card h-100">
             <div class="card-body">
                 <h2 class="h5 card-title">Uzmanlıklar</h2>
@@ -32,12 +32,39 @@
             </div>
         </div>
     </div>
-    <div class="col-md-6 col-lg-3">
+    <div class="col-md-6 col-lg-4">
         <div class="card h-100">
             <div class="card-body">
                 <h2 class="h5 card-title">Hekimler</h2>
                 <p class="card-text">Hekimleri, müsaitliklerini ve giriş hesaplarını yönetin.</p>
                 <a asp-area="Admin" asp-controller="Veterinarians" asp-action="Index" class="btn btn-primary">Hekimlere git</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Hayvanlar</h2>
+                <p class="card-text">Hayvan kayıtlarını ve sahiplerini yönetin.</p>
+                <a asp-area="Admin" asp-controller="Pets" asp-action="Index" class="btn btn-primary">Hayvanlara git</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Aşı Kayıtları</h2>
+                <p class="card-text">Hayvanların aşı geçmişini ve sonraki doz tarihlerini yönetin.</p>
+                <a asp-area="Admin" asp-controller="Vaccinations" asp-action="Index" class="btn btn-primary">Aşılara git</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Randevular</h2>
+                <p class="card-text">Tüm randevuları görüntüleyin, iptal edin.</p>
+                <a asp-area="Admin" asp-controller="Appointments" asp-action="Index" class="btn btn-primary">Randevulara git</a>
             </div>
         </div>
     </div>

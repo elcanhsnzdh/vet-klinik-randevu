@@ -1,0 +1,38 @@
+@using System.Globalization
+@model VetKlinik.Models.Appointment
+@{
+    ViewData["Title"] = "Randevu Detayı";
+}
+
+<h1 class="h3 mb-3">Randevu Detayı</h1>
+<dl class="row">
+    <dt class="col-sm-3">Tarih ve saat</dt>
+    <dd class="col-sm-9">@Model.Date.ToString("dd.MM.yyyy") @Model.StartTime.ToString("HH\\:mm")-@Model.EndTime.ToString("HH\\:mm")</dd>
+    <dt class="col-sm-3">Hayvan</dt>
+    <dd class="col-sm-9">@Model.Pet?.Name</dd>
+    <dt class="col-sm-3">Hekim</dt>
+    <dd class="col-sm-9">@Model.Veterinarian?.FullName</dd>
+    <dt class="col-sm-3">Hizmet</dt>
+    <dd class="col-sm-9">@Model.Service?.Name (@Model.DurationMinutes dk)</dd>
+    <dt class="col-sm-3">Ücret</dt>
+    <dd class="col-sm-9">@Model.Price.ToString("C", new CultureInfo("tr-TR"))</dd>
+    <dt class="col-sm-3">Durum</dt>
+    <dd class="col-sm-9">@StatusText.Of(Model.Status)</dd>
+    <dt class="col-sm-3">Notunuz</dt>
+    <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.OwnerNote) ? "—" : Model.OwnerNote)</dd>
+</dl>
+
+@if (Model.ExaminationNote is { } note)
+{
+    <h2 class="h5">Muayene Sonucu</h2>
+    <dl class="row">
+        <dt class="col-sm-3">Tanı</dt>
+        <dd class="col-sm-9">@note.Diagnosis</dd>
+        <dt class="col-sm-3">Tedavi</dt>
+        <dd class="col-sm-9">@note.Treatment</dd>
+        <dt class="col-sm-3">Notlar</dt>
+        <dd class="col-sm-9">@note.Notes</dd>
+    </dl>
+}
+
+<a asp-action="Index" class="btn btn-link">Listeye dön</a>

@@ -4,6 +4,118 @@ Her çalışma gününün sonunda o gün eklenen dosyaların anlatımı ve sına
 
 ---
 
+## 13.12.2026 (Gün 4 devamı: Hayvan, Aşı Kaydı ve Randevu yönetimi)
+
+Dünkü kalıp aynen sürdü: **Controller → Service → DbContext**, formlar için ViewModel, mesajlar için `OperationResult`. Bugün admin paneline üç modül daha eklendi. Randevu modülü kasıtlı olarak yarım: yalnızca liste, detay, iptal ve silme var; randevu oluşturma ve onay/red kuralları Gün 6'da yazılacak.
+
+### Hayvan
+
+**Services/IPetService.cs ve PetService.cs**: Hayvan kayıtlarının CRUD işlemleri. Kurallar: sahip var olmalı ve **Üye rolünde** olmalı (admin veya hekim hesabı hayvan sahibi yapılamaz), doğum tarihi gelecekte olamaz, randevusu veya aşı kaydı olan hayvan silinemez (geçmiş kayıtlar bozulmasın diye; veritabanında da `Restrict` ayarı bunu zorlar). Sahip bilgisi `Pet.OwnerId` ile gelir. Bu servis şimdilik admin tarafından kullanılıyor; Gün 5'te üye kendi hayvanını eklerken `OwnerId` formdan değil, **oturumdan (claims)** alınacak ve aynı servis çağrılacak. `GetOwnersAsync` sahip listesini `UserManager.GetUsersInRoleAsync` ile üretir.
+
+**ViewModels/PetFormViewModel.cs**: Formun veri taşıyıcısı. Kilo ve doğum tarihi `nullable` olduğu için boş bırakılabilir. `OwnerId` alanı yalnızca admin formunda vardır. Sahip listesi (`SelectListItem`) ekrana özgü olduğu için ViewModel'dedir, servis katmanında değildir.
+
+**Areas/Admin/Controllers/PetsController.cs ve Views/Pets/**: Liste, ekle, düzenle, sil ekranları. `_Form.cshtml` Create ve Edit'te ortak kullanılır. `Edit` POST'ta yine `[FromRoute] int id` kullanıldı; adresteki id ile formdaki gizli `Id` uyuşmazsa 404 döner. Tarih alanı `type="date"` olduğu için tarayıcı takvim gösterir.
+
+### Aşı Kaydı
+
+**Services/IVaccinationService.cs ve VaccinationService.cs**: Aşı kayıtlarının CRUD işlemleri. Kurallar: hayvan var olmalı, aşının yapıldığı tarih gelecekte olamaz, **sonraki doz tarihi yapıldığı tarihten sonra olmalı**. Aşı kaydı başka kayda bağlı olmadığı için silinebilir. Liste en yeni aşı en üstte olacak şekilde sıralanır. Bu servis ileride MCP aracı `asi_takvimi`'nin de dayanağı olacak.
+
+**ViewModels/VaccinationFormViewModel.cs**: Yapıldığı tarih burada `DateOnly?` (nullable) tanımlıdır. Sebep: `DateOnly` nullable olmazsa kullanıcı alanı boş bıraksa bile değer `01.01.0001` gelir ve "zorunludur" uyarısı hiç çıkmaz. `[Required]` ancak nullable alanda anlamlıdır. Entity'deki `Vaccination` ise nullable olmayan tarih tutar; çünkü veritabanında bu alan boş olamaz. ViewModel ile entity arasındaki fark tam da bu tür ekran ihtiyaçlarından doğar.
+
+**Areas/Admin/Controllers/VaccinationsController.cs ve Views/Vaccinations/**: CRUD ekranları. Hayvan listesi "Pamuk (Kedi) - Sahip Adı" biçiminde gelir, böylece aynı adlı iki hayvan karışmaz. Yeni kayıtta yapıldığı tarih bugün olarak ön doldurulur.
+
+### Randevu (admin tarafı)
+
+**Services/IAppointmentAdminService.cs ve AppointmentAdminService.cs**: Randevuları listeler (isteğe bağlı durum filtresiyle), detayını getirir, iptal eder ve siler. Kurallar: yalnızca **Bekliyor veya Onaylandı** durumundaki randevu iptal edilebilir; bekleyen veya onaylı randevu doğrudan silinemez (önce iptal edilmeli, yanlışlıkla silinmesin diye); tamamlanmış veya muayene notu olan randevu hiç silinemez (tıbbi geçmiş). Sınıfa "Admin" adı verildi çünkü Gün 6'da randevu alma ve onaylama kuralları ayrı bir serviste toplanacak.
+
+**Models/StatusText.cs**: `AppointmentStatus` enum değerinin Türkçe adını (`[Display(Name = "Onaylandı")]` gibi) okuyup ekranda gösterir. Enum'u ekrana yazarsak "Approved" çıkardı; bu yardımcı sınıf yansıma (reflection) ile özniteliği okur. View'larda `StatusText.Of(durum)` şeklinde kullanılır.
+
+**Areas/Admin/Controllers/AppointmentsController.cs ve Views/Appointments/**: Liste sayfasında durum seçince `onchange` ile form otomatik gönderilir (küçük bir JavaScript). Detay sayfası randevu bilgilerini, varsa muayene notunu ve duruma göre "İptal Et" düğmesini veya "Sil" bağlantısını gösterir. İptal bir POST'tur (durum değiştirdiği için GET ile yapılmaz) ve anti-forgery token ile korunur.
+
+### Program.cs ve Areas/Admin/Views/Home/Index.cshtml (değişen dosyalar)
+
+`Program.cs`'e üç servis daha `AddScoped` ile eklendi. Panel ana sayfasına üç kart (Hayvanlar, Aşı Kayıtları, Randevular) eklendi ve kartlar 3 sütunlu düzene alındı (`col-lg-4`).
+
+### Sınav soruları
+
+1. `Pet.OwnerId` neden admin formunda seçiliyor ama üye ekranında formdan alınmayacak? Üye ekranında bu alan formda olsaydı hangi güvenlik açığı doğardı?
+2. `DateOnly` ile `DateOnly?` arasındaki fark nedir? Aşı formunda yapıldığı tarih neden ViewModel'de nullable?
+3. Bekleyen veya onaylı randevu neden doğrudan silinemiyor, önce iptal gerekiyor? Tamamlanmış randevu neden hiç silinemiyor?
+4. Randevu iptali neden `GET` değil `POST` ile yapılıyor? `[ValidateAntiForgeryToken]` ne işe yarar?
+5. `StatusText.Of` neden gerekli? Enum'u doğrudan ekrana yazsak ne görürdük ve `[Display]` özniteliğini nasıl okuyoruz?
+
+### Cevaplarım ve değerlendirme
+
+Henüz cevaplanmadı.
+
+---
+
+## 12.12.2026 (Gün 3 sonu + Gün 4: Admin paneli)
+
+Bugün iki iş var. Önce Identity (kayıt, giriş, roller, admin hesabı, örnek veri) commit'lendi. Sonra Admin paneli yazıldı: Hizmet, Klinik, Uzmanlık ve Hekim yönetimi. Aşağıda panelin dosyaları var. Tüm panel aynı kalıba uyar: **Controller → Service → DbContext**. Controller yalnızca isteği alır ve sonucu gösterir, kurallar serviste durur. Bu, ödevin "iş kuralları tek yerde olsun, API ve MCP de aynı servisi çağırsın" şartının gereğidir.
+
+### Ortak temel dosyalar
+
+**Services/OperationResult.cs**: Bir servis işleminin sonucunu taşıyan küçük bir `record`. `Succeeded` true ise iş tamamdır, false ise `Error` içinde kullanıcıya gösterilecek Türkçe mesaj vardır. Servisler hata durumunda exception fırlatmak yerine `OperationResult.Fail("...")` döner; çünkü "bu ad zaten var" gibi durumlar beklenen iş durumlarıdır, program hatası değildir. Controller sonucu okuyup `ModelState`'e hata ekler veya TempData'ya mesaj yazar. İleride REST API ve MCP aracı da aynı sonucu kendi biçimine (HTTP 409, araç hatası) çevirecek.
+
+**Areas/Admin/Controllers/AdminControllerBase.cs**: Admin panelindeki bütün controller'ların ortak atasıdır. `[Area("Admin")]` ile controller'ı Admin alanına koyar, `[Authorize(Roles = AppRoles.Admin)]` ile yalnızca Admin rolündekilerin girmesini sağlar. Yetki kuralı tek yerde durduğu için yeni bir controller yazarken yetkiyi unutmak mümkün değildir. Giriş yapmamış kişi giriş sayfasına, üye veya hekim "Erişim Engellendi" sayfasına yönlenir.
+
+**Areas/Admin/Controllers/HomeController.cs ve Views/Home/Index.cshtml**: Panelin açılış sayfasıdır. Dört kart (Klinikler, Hizmetler, Uzmanlıklar, Hekimler) ilgili listelere bağlanır. Bootstrap'in kart ve grid sınıfları kullanıldı; ekran küçülünce kartlar alt alta dizilir.
+
+**Areas/Admin/Views/_ViewImports.cshtml ve _ViewStart.cshtml**: Area içindeki view'lar ana projedeki ayarları otomatik görmez; bu iki dosya Admin view'larına tag helper'ları, namespace'leri ve ortak `_Layout` düzenini tanıtır. Bunlar olmadan `asp-for` gibi etiketler çalışmaz.
+
+**Models/TurkishDays.cs**: Haftanın günlerini Pazartesi'den Pazar'a sıralar ve Türkçe adlarını verir. .NET'te `DayOfWeek` Pazar'dan başlar ve adlar İngilizcedir; ekranda "Pazartesi, Salı…" göstermek için bu yardımcı sınıf yazıldı. Hem klinik saatleri hem hekim müsaitliği formu aynı sırayı kullanır.
+
+### Hizmet yönetimi
+
+**Services/IServiceCatalogService.cs ve ServiceCatalogService.cs**: Hizmet (Muayene, Aşı…) için listele, getir, ekle, güncelle, sil işlemleri. Kurallar: klinik var olmalı, aynı klinikte aynı ad (büyük/küçük harf fark etmez) iki kez olamaz, randevuda veya bir hekime atanmış hizmet silinemez. Sınıfın adı `Service` modeliyle karışmasın diye "ServiceCatalog" seçildi. `DbContext` constructor ile gelir (dependency injection).
+
+**ViewModels/ServiceFormViewModel.cs**: Formun veri taşıyıcısı. Süre ve ücret `nullable` tanımlıdır ki alan boşken "zorunludur" mesajı görünsün (nullable olmasa kullanıcı hiçbir şey yazmasa bile 0 gelirdi). `Range` ile süre ve ücret için sınır konur. Entity'yi doğrudan forma bağlamak yerine ViewModel kullanılır; böylece kullanıcı formdan `Id` gibi alanları kurcalayıp başka kayıtlara yazamaz (over-posting).
+
+**Areas/Admin/Controllers/ServicesController.cs ve Views/Services/ (Index, Create, Edit, Delete)**: Liste, ekleme, düzenleme ve silme ekranları. Silme iki adımlıdır: önce onay sayfası (GET), sonra POST. `Edit` POST'ta `[FromRoute] int id` kullanıldı; çünkü formdaki gizli `Id` ile adresteki `id` farklıysa kayıt karışabilirdi (testte bunu yakaladık, artık 404 döner). Formlarda `@Html.AntiForgeryToken` otomatik eklenir ve `[ValidateAntiForgeryToken]` ile kontrol edilir (CSRF koruması).
+
+### Klinik yönetimi
+
+**Services/IClinicService.cs ve ClinicService.cs**: Klinik ve çalışma saatlerini yönetir. Aynı ad ikinci kez açılamaz, bir gün için ikinci saat satırı girilemez, açık günde kapanış açılıştan sonra olmalıdır. Saat kuralı `ClinicWorkingHour.Validate` içinde zaten yazılı olduğu için serviste tekrar kopyalanmaz, o metot çağrılır (kural tek yerde kalır). Güncellemede 7 günlük satırlar tek tek bulunup değiştirilir. Hizmeti veya hekimi olan klinik silinemez.
+
+**ViewModels/ClinicFormViewModel.cs**: Klinik adı, adres, telefon ve 7 satırlık çalışma saati listesini taşır. `IValidatableObject` ile "gün açıksa açılış ve kapanış saati girilmeli" kuralı sunucuda kontrol edilir. `Hours[i].OpenTime` biçimindeki alan adları sayesinde ASP.NET form satırlarını otomatik listeye çevirir (model binding).
+
+**Areas/Admin/Controllers/ClinicsController.cs ve Views/Clinics/**: CRUD ekranları. `_Form.cshtml` kısmi görünümü Create ve Edit'te ortak kullanılır, tekrar yazılmaz. Saat alanları `type="time"` olduğu için tarayıcı saat seçici gösterir. Listede açık günler "Pzt, Sal…" kısaltmasıyla özetlenir.
+
+### Uzmanlık yönetimi
+
+**Services/ISpecialtyService.cs ve SpecialtyService.cs**: Uzmanlık (Cerrahi, Dermatoloji…) için CRUD. Aynı ad ikinci kez eklenemez, bir hekime atanmış uzmanlık silinemez. En küçük servis olduğu için kalıbı anlamak için iyi bir örnektir.
+
+**Areas/Admin/Controllers/SpecialtiesController.cs ve Views/Specialties/**: `[Bind(nameof(Specialty.Name))]` ile formdan yalnızca `Name` alanı kabul edilir; `Id` adresten gelir. Böylece ayrı bir ViewModel yazmaya gerek kalmadan over-posting engellenir (alan tek olduğu için bu yeterli).
+
+### Hekim yönetimi
+
+**Services/IVeterinarianService.cs**: Servisin sözleşmesi. İçinde iki `record` vardır: `VeterinarianInput` (formdan gelen bilgiler) ve `VeterinarianFormOptions` (seçim listeleri). Servis, MVC'ye özgü sınıfları (ViewModel, SelectListItem) bilmez; böylece API ve MCP de aynı servisi kullanabilir.
+
+**Services/VeterinarianManagementService.cs**: Panelin en kapsamlı dosyası. Kurallar: hizmetler hekimin kendi kliniğine ait olmalı; müsaitlik aralığı kliniğin o günkü çalışma saatine sığmalı ve klinik kapalıysa girilemez; aynı gün aralıkları çakışmamalı. İsteğe bağlı olarak `UserManager` ile Veterinarian rolünde giriş hesabı açar. Hesap ve hekim kaydı bir **transaction** içinde yapılır: parola zayıf çıkarsa hekim de kaydedilmez, yarım kayıt kalmaz. Güncellemede çoka-çok tablolarda yalnızca farklar eklenip silinir. Sınıf adı `VeterinarianService` olamadı, çünkü aynı adda bir model (`VeterinarianService` join tablosu) var ve derleme "belirsiz başvuru" hatası verdi; bu yüzden "Management" eklendi.
+
+**ViewModels/VeterinarianFormViewModel.cs**: Ad, klinik, seçilen uzmanlıklar ve hizmetler, 7 günlük müsaitlik satırı ve isteğe bağlı hesap bilgilerini taşır. Seçim listeleri (`SelectListItem`) buradadır çünkü yalnızca ekran içindir. E-posta girilip parola boş bırakılırsa `Validate` hata verir.
+
+**Areas/Admin/Controllers/VeterinariansController.cs ve Views/Veterinarians/**: CRUD ekranları. `Edit` GET'te mevcut seçimler formda işaretli gelir; hesabı olan hekimde hesap kutuları gizlenip "şu hesaba bağlı" yazılır. Onay kutuları `name="SelectedServiceIds"` ile aynı ada sahip olduğundan ASP.NET bunları tek bir `List<int>` olarak toplar. `ToInput` metodu ViewModel'i servisin anlayacağı `VeterinarianInput`'a çevirir.
+
+### Program.cs ve Views/Shared/_Layout.cshtml (değişen dosyalar)
+
+`Program.cs`'e dört servis `AddScoped` ile eklendi: istek başına bir nesne üretilir, çünkü `DbContext` de istek başınadır. Ayrıca sayıların nokta ile gönderilmesi sorun çıkardığından (makine tr-TR, "750.50" 75050 okunuyordu) istek kültürü `InvariantCulture`'a sabitlendi. `_Layout.cshtml`'e yalnızca Admin'e görünen "Yönetim" bağlantısı ve başarı/hata kutuları eklendi.
+
+### Sınav soruları
+
+1. Controller'da neden iş kuralı yazmıyoruz? Hekim ekleme kuralları (hizmet klinik uyumu gibi) serviste durunca API ve MCP açısından ne kazanırız?
+2. `OperationResult` ile exception fırlatmak arasındaki fark nedir? "Bu ad zaten var" durumu için neden birincisi seçildi?
+3. Hekim kaydı ile giriş hesabını neden aynı transaction içinde oluşturuyoruz? Parola zayıfsa ne olur?
+4. Entity yerine ViewModel kullanmanın iki nedenini söyle. Over-posting nedir ve `[Bind]` ile `[FromRoute]` bunu nasıl engeller?
+5. Randevusu olan hekim veya hizmeti olan klinik neden silinemiyor? Veritabanında bunu hangi ayar da zorlar?
+
+### Cevaplarım ve değerlendirme
+
+Henüz cevaplanmadı.
+
+---
+
 ## 10.12.2026
 
 20 dosya eklendi. `Program.cs` ve `appsettings.json` gibi yalnızca değiştirilen dosyalar listede yok.

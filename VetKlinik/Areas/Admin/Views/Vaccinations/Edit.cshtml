@@ -1,0 +1,19 @@
+@model VaccinationFormViewModel
+@{
+    ViewData["Title"] = "Aşı Kaydını Düzenle";
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <h1 class="h3 mb-3">Aşı Kaydını Düzenle</h1>
+        <form asp-action="Edit" method="post">
+            <partial name="_Form" model="Model" />
+            <button type="submit" class="btn btn-primary">Güncelle</button>
+            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

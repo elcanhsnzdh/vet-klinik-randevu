@@ -1,0 +1,35 @@
+@{
+    ViewData["Title"] = "Hesabım";
+}
+
+<h1 class="h3 mb-3">Merhaba, @User.Identity?.Name</h1>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Hayvanlarım</h2>
+                <p class="card-text">Hayvanlarınızı ekleyin ve bilgilerini güncelleyin.</p>
+                <a asp-area="Member" asp-controller="Pets" asp-action="Index" class="btn btn-primary">Hayvanlarıma git</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Aşı Takvimim</h2>
+                <p class="card-text">Hayvanlarınızın aşı geçmişini ve sonraki doz tarihlerini görün.</p>
+                <a asp-area="Member" asp-controller="Vaccinations" asp-action="Index" class="btn btn-primary">Aşılara git</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Randevularım</h2>
+                <p class="card-text">Randevularınızı ve durumlarını görün.</p>
+                <a asp-area="Member" asp-controller="Appointments" asp-action="Index" class="btn btn-primary">Randevulara git</a>
+            </div>
+        </div>
+    </div>
+</div>

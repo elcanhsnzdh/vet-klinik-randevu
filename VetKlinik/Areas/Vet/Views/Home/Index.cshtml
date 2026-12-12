@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "Hekim Paneli";
+}
+
+<h1 class="h3 mb-3">Merhaba, @User.Identity?.Name</h1>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Randevularım</h2>
+                <p class="card-text">Size atanan randevuları görün.</p>
+                <a asp-area="Vet" asp-controller="Appointments" asp-action="Index" class="btn btn-primary">Randevulara git</a>
+            </div>
+        </div>
+    </div>
+</div>

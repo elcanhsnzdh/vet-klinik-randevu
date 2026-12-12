@@ -29,6 +29,18 @@
                                 <a class="nav-link text-dark" asp-area="Admin" asp-controller="Home" asp-action="Index">Yönetim</a>
                             </li>
                         }
+                        @if (User.IsInRole(AppRoles.Member))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="Member" asp-controller="Home" asp-action="Index">Hesabım</a>
+                            </li>
+                        }
+                        @if (User.IsInRole(AppRoles.Veterinarian))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="Vet" asp-controller="Home" asp-action="Index">Hekim Paneli</a>
+                            </li>
+                        }
                     </ul>
                     <ul class="navbar-nav">
                         @if (User.Identity?.IsAuthenticated == true)
