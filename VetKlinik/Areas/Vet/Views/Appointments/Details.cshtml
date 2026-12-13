@@ -19,4 +19,32 @@
     <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.OwnerNote) ? "—" : Model.OwnerNote)</dd>
 </dl>
 
-<a asp-action="Index" class="btn btn-link">Listeye dön</a>
+@if (Model.ExaminationNote is { } note)
+{
+    <h2 class="h5">Muayene Notu</h2>
+    <dl class="row">
+        <dt class="col-sm-3">Tanı</dt>
+        <dd class="col-sm-9">@note.Diagnosis</dd>
+        <dt class="col-sm-3">Tedavi</dt>
+        <dd class="col-sm-9">@note.Treatment</dd>
+        <dt class="col-sm-3">Notlar</dt>
+        <dd class="col-sm-9">@note.Notes</dd>
+    </dl>
+}
+
+<div class="d-flex gap-2">
+    @if (Model.Status == AppointmentStatus.Pending)
+    {
+        <form asp-action="Approve" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-success">Onayla</button>
+        </form>
+        <form asp-action="Reject" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-danger">Reddet</button>
+        </form>
+    }
+    @if (Model.Status == AppointmentStatus.Approved)
+    {
+        <a asp-action="Complete" asp-route-id="@Model.Id" class="btn btn-primary">Muayeneyi Tamamla</a>
+    }
+    <a asp-action="Index" class="btn btn-link">Listeye dön</a>
+</div>

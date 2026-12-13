@@ -46,8 +46,12 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
+    // Veritabanı yoksa oluşturulur, varsa eksik migration'lar uygulanır. Seed'lerden önce çalışmalıdır.
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await db.Database.MigrateAsync();
+
     await IdentitySeeder.SeedAsync(scope.ServiceProvider);
-    await SampleDataSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<ApplicationDbContext>());
+    await SampleDataSeeder.SeedAsync(scope.ServiceProvider);
 }
 
 // Configure the HTTP request pipeline.

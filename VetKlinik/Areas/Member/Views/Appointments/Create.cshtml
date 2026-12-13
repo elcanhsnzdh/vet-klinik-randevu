@@ -1,0 +1,75 @@
+@model AppointmentCreateViewModel
+@{
+    ViewData["Title"] = "Randevu Al";
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <h1 class="h3 mb-3">Randevu Al</h1>
+
+        @if (Model.Pets.Count == 0)
+        {
+            <div class="alert alert-warning">
+                Randevu almak için önce bir hayvan eklemelisiniz.
+                <a asp-controller="Pets" asp-action="Create">Hayvan ekle</a>
+            </div>
+        }
+
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="PetId" class="form-label"></label>
+                <select asp-for="PetId" asp-items="Model.Pets" class="form-select">
+                    <option value="0">Hayvan seçiniz</option>
+                </select>
+                <span asp-validation-for="PetId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ServiceId" class="form-label"></label>
+                <select asp-for="ServiceId" asp-items="Model.Services" class="form-select">
+                    <option value="0">Hizmet seçiniz</option>
+                </select>
+                <span asp-validation-for="ServiceId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="VeterinarianId" class="form-label"></label>
+                <select asp-for="VeterinarianId" class="form-select"
+                        data-url="@Url.Action("Vets")" data-selected="@Model.VeterinarianId">
+                    <option value="0">Önce hizmet seçiniz</option>
+                </select>
+                <span asp-validation-for="VeterinarianId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Date" class="form-label"></label>
+                <input asp-for="Date" type="date" class="form-control" />
+                <span asp-validation-for="Date" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Uygun Saatler</label>
+                <div id="slots" data-url="@Url.Action("Slots")"></div>
+                <div id="slotMessage" class="form-text"></div>
+                <input asp-for="StartTime" type="hidden" />
+                <span asp-validation-for="StartTime" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="OwnerNote" class="form-label"></label>
+                <textarea asp-for="OwnerNote" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="OwnerNote" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Randevu Talep Et</button>
+            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/appointment-create.js" asp-append-version="true"></script>
+}

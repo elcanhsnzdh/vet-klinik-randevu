@@ -35,4 +35,12 @@
     </dl>
 }
 
-<a asp-action="Index" class="btn btn-link">Listeye dön</a>
+<div class="d-flex gap-2">
+    @if (Model.Status is AppointmentStatus.Pending or AppointmentStatus.Approved)
+    {
+        <form asp-action="Cancel" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-warning">Randevuyu İptal Et</button>
+        </form>
+    }
+    <a asp-action="Index" class="btn btn-link">Listeye dön</a>
+</div>
