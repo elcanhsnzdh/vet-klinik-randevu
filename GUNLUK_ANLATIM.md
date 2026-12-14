@@ -4,6 +4,55 @@ Her çalışma gününün sonunda o gün eklenen dosyaların anlatımı ve sına
 
 ---
 
+## 14.12.2026 (Gün 5-6 anlatımı: Üye ve hekim alanları, randevu kuralları)
+
+Bu bölümdeki kod 13 Aralık'ta commit'lendi; anlatım 14 Aralık'ta yazıldı.
+
+### Üye ve hekim alanları (Gün 5)
+
+**Areas/Member/Controllers/MemberControllerBase.cs ve Areas/Vet/Controllers/VetControllerBase.cs**: Alanların ortak ataları. Rol kısıtı burada durur ve `CurrentUserId` oturumdaki claim'den okunur. Kullanıcı kimliği hiçbir zaman formdan veya adresten alınmaz.
+
+**Member/PetsController.cs ve ViewModels/MemberPetFormViewModel.cs**: Üye yalnızca kendi hayvanlarını yönetir. Formda `OwnerId` alanı yoktur; sahip serviste oturumdaki kullanıcıdan atanır. Başkasının hayvanı istenirse 404 döner.
+
+**Member/VaccinationsController.cs**: Aşı takvimi salt okunurdur. Sonraki doz geçmişse "Gecikti", 30 gün içindeyse "Yaklaşıyor" etiketi gösterilir.
+
+### Randevu kuralları (Gün 6)
+
+**Services/AppointmentService.cs**: Projenin kalbi. Bütün randevu kuralları buradadır:
+- Randevu, hekimin müsaitliği ile klinik saatinin kesiştiği pencereye tamamen sığmalı.
+- Çakışma: `yeni.Start < mevcut.End && yeni.End > mevcut.Start`, yalnızca Bekliyor ve Onaylı randevulara karşı. Hem hekim hem hayvan için denetlenir.
+- Hekim seçilen hizmeti vermeli, geçmiş zamana randevu olmaz.
+
+`CheckTime` metodunu hem uygun saat listesi hem randevu oluşturma kullanır, böylece kural tek yerdedir. Kontrol ve kayıt aynı transaction içindedir.
+
+**Onay, red, tamamlama**: Admin her randevuyu, hekim yalnızca kendininkini yönetir (`Actor` kaydı). Tamamlama yalnızca onaylı ve başlamış randevuda yapılır, tanı zorunludur ve `ExaminationNote` oluşur.
+
+**wwwroot/js/appointment-create.js**: Hizmet seçilince hekimleri, hekim ve tarih seçilince uygun saatleri jQuery/AJAX ile getirir. Sayfa yenilenmez. Asıl denetim yine sunucudadır.
+
+**Admin randevu Create/Edit**: Admin bir üye adına randevu açar; aynı `CreateAsync` çağrılır. Edit yalnızca Bekliyor durumunda hekim, tarih ve saati değiştirir (`RescheduleAsync`); randevunun kendisi çakışma hesabından hariç tutulur.
+
+### Altyapı
+
+**Data/SampleDataSeeder.cs**: Boş veritabanında örnek klinik, demo üye, hayvanlar, randevular ve aşılar ekler; ikinci çalışmada çoğaltmaz.
+
+**Program.cs**: Seed'lerden önce `Database.MigrateAsync()` çalışır; veritabanı yoksa kurulur.
+
+**Views/Shared/_LogoutButton.cshtml**: Çıkış formu tek yerdedir. `asp-area=""` olmazsa alan sayfalarında form yanlış adrese gider.
+
+### Sınav soruları
+
+1. Üye hayvan formunda `OwnerId` olsaydı nasıl bir saldırı yapılabilirdi?
+2. 10:00-10:30 randevusu varken 10:30 alınabilir mi? Çakışma formülüyle açıkla.
+3. Uygun saat listesi zaten doğruyken `CreateAsync` neden kuralları tekrar denetliyor?
+4. Randevu düzenlenirken neden kendisi çakışma hesabından çıkarılıyor?
+5. Çıkış neden `POST`, ve `asp-area=""` neyi düzeltti?
+
+### Cevaplarım ve değerlendirme
+
+Henüz cevaplanmadı.
+
+---
+
 ## 13.12.2026 (Gün 4 devamı: Hayvan, Aşı Kaydı ve Randevu yönetimi)
 
 Dünkü kalıp aynen sürdü: **Controller → Service → DbContext**, formlar için ViewModel, mesajlar için `OperationResult`. Bugün admin paneline üç modül daha eklendi. Randevu modülü kasıtlı olarak yarım: yalnızca liste, detay, iptal ve silme var; randevu oluşturma ve onay/red kuralları Gün 6'da yazılacak.
