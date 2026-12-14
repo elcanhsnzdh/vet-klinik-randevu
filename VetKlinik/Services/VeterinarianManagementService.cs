@@ -27,6 +27,17 @@ public class VeterinarianManagementService : IVeterinarianService
             .OrderBy(v => v.FullName)
             .ToListAsync();
 
+    public Task<List<Veterinarian>> SearchAsync(int? specialtyId, int? serviceId) =>
+        _db.Veterinarians
+            .AsNoTracking()
+            .Include(v => v.Clinic)
+            .Include(v => v.VeterinarianSpecialties).ThenInclude(vs => vs.Specialty)
+            .Include(v => v.VeterinarianServices).ThenInclude(vs => vs.Service)
+            .Where(v => specialtyId == null || v.VeterinarianSpecialties.Any(s => s.SpecialtyId == specialtyId))
+            .Where(v => serviceId == null || v.VeterinarianServices.Any(s => s.ServiceId == serviceId))
+            .OrderBy(v => v.FullName)
+            .ToListAsync();
+
     public Task<Veterinarian?> GetByIdAsync(int id) =>
         _db.Veterinarians
             .Include(v => v.Clinic)

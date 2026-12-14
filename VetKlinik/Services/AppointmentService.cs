@@ -87,6 +87,21 @@ public class AppointmentService : IAppointmentService
         return result.OrderBy(s => s.Start).ToList();
     }
 
+    public async Task<List<VeterinarianAvailability>> GetAvailableVeterinariansAsync(int serviceId, DateOnly date)
+    {
+        // Hizmeti veren her hekim için aynı uygun saat kuralları çalışır; en az bir boş saati olanlar döner.
+        var result = new List<VeterinarianAvailability>();
+        foreach (var vet in await GetVeterinariansForServiceAsync(serviceId))
+        {
+            var slots = await GetAvailableSlotsAsync(vet.Id, serviceId, date);
+            if (slots.Count > 0)
+            {
+                result.Add(new VeterinarianAvailability(vet, slots));
+            }
+        }
+        return result;
+    }
+
     // ---------- Randevu oluşturma ----------
 
     public async Task<OperationResult> CreateAsync(string ownerId, BookingRequest request)
@@ -128,7 +143,7 @@ public class AppointmentService : IAppointmentService
             return OperationResult.Fail(error);
         }
 
-        _db.Appointments.Add(new Appointment
+        var appointment = new Appointment
         {
             PetId = request.PetId,
             VeterinarianId = request.VeterinarianId,
@@ -141,10 +156,11 @@ public class AppointmentService : IAppointmentService
             Status = AppointmentStatus.Pending,
             OwnerNote = string.IsNullOrWhiteSpace(request.OwnerNote) ? null : request.OwnerNote.Trim(),
             CreatedAt = DateTime.Now
-        });
+        };
+        _db.Appointments.Add(appointment);
         await _db.SaveChangesAsync();
         await transaction.CommitAsync();
-        return OperationResult.Ok();
+        return OperationResult.Created(appointment.Id);
     }
 
     // ---------- Durum değişiklikleri ----------

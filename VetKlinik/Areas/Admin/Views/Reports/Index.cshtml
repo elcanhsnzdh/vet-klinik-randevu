@@ -1,0 +1,32 @@
+@{
+    ViewData["Title"] = "Raporlar";
+}
+
+<h1 class="h3 mb-3">Hizmete Göre Randevu ve Ciro Raporu</h1>
+
+<form id="reportForm" class="row g-2 align-items-end mb-3">
+    <div class="col-auto">
+        <label for="from" class="form-label">Başlangıç</label>
+        <input type="date" id="from" class="form-control" />
+    </div>
+    <div class="col-auto">
+        <label for="to" class="form-label">Bitiş</label>
+        <input type="date" id="to" class="form-control" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Filtrele</button>
+    </div>
+</form>
+
+<div id="reportMessage" class="text-muted"></div>
+<table class="table table-striped">
+    <thead>
+        <tr><th>Hizmet</th><th>Randevu Sayısı</th><th>Tamamlanan</th><th>Ciro</th></tr>
+    </thead>
+    <tbody id="reportRows" data-url="/api/reports/services"></tbody>
+</table>
+<p class="form-text">Reddedilen ve iptal edilen randevular sayılmaz; ciro yalnızca tamamlanan randevulardan hesaplanır.</p>
+
+@section Scripts {
+    <script src="~/js/service-report.js" asp-append-version="true"></script>
+}

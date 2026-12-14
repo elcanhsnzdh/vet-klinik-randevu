@@ -20,6 +20,8 @@ public interface IVeterinarianService
 {
     Task<List<Veterinarian>> GetAllAsync();
     Task<Veterinarian?> GetByIdAsync(int id);
+    /// <summary>Uzmanlık ve/veya hizmete göre filtrelenmiş hekim listesi.</summary>
+    Task<List<Veterinarian>> SearchAsync(int? specialtyId, int? serviceId);
     Task<VeterinarianFormOptions> GetFormOptionsAsync();
     Task<OperationResult> CreateAsync(VeterinarianInput input);
     Task<OperationResult> UpdateAsync(int id, VeterinarianInput input);

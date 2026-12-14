@@ -28,6 +28,20 @@ public class VaccinationService : IVaccinationService
             .OrderBy(v => v.Pet!.Name).ThenByDescending(v => v.AdministeredDate)
             .ToListAsync();
 
+    public Task<List<Vaccination>> GetForPetAsync(int petId) =>
+        _db.Vaccinations.AsNoTracking()
+            .Where(v => v.PetId == petId)
+            .OrderByDescending(v => v.AdministeredDate)
+            .ToListAsync();
+
+    public List<Vaccination> GetUpcoming(IEnumerable<Vaccination> history) =>
+        history
+            .GroupBy(v => v.VaccineName.ToLower())
+            .Select(g => g.OrderByDescending(v => v.AdministeredDate).First())
+            .Where(v => v.NextDoseDate != null)
+            .OrderBy(v => v.NextDoseDate)
+            .ToList();
+
     public Task<Vaccination?> GetByIdAsync(int id) =>
         _db.Vaccinations.Include(v => v.Pet).ThenInclude(p => p!.Owner).FirstOrDefaultAsync(v => v.Id == id);
 

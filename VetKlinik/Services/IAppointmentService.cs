@@ -23,6 +23,9 @@ public interface IAppointmentService
     /// <summary>excludeAppointmentId verilirse (düzenleme) o randevu çakışma hesabından hariç tutulur ve süre olarak o randevunun süresi kullanılır.</summary>
     Task<List<AvailableSlot>> GetAvailableSlotsAsync(int veterinarianId, int serviceId, DateOnly date, int? petId = null, int? excludeAppointmentId = null);
 
+    /// <summary>Verilen gün ve hizmet için boş saati olan hekimler.</summary>
+    Task<List<VeterinarianAvailability>> GetAvailableVeterinariansAsync(int serviceId, DateOnly date);
+
     /// <summary>Üyenin kendi hayvanı için randevu oluşturur (durum: Bekliyor).</summary>
     Task<OperationResult> CreateAsync(string ownerId, BookingRequest request);
 
@@ -44,6 +47,8 @@ public record Actor(string UserId, bool IsAdmin);
 public record VeterinarianOption(int Id, string Name);
 
 public record AvailableSlot(TimeOnly Start, TimeOnly End);
+
+public record VeterinarianAvailability(VeterinarianOption Veterinarian, List<AvailableSlot> Slots);
 
 public record BookingRequest(int PetId, int VeterinarianId, int ServiceId, DateOnly Date, TimeOnly StartTime, string? OwnerNote);
 
