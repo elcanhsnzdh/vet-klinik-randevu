@@ -34,13 +34,6 @@ public class PetsApiController : ControllerBase
         }
 
         var history = await _vaccinations.GetForPetAsync(petId);
-        var today = DateOnly.FromDateTime(DateTime.Today);
-        return new PetVaccinationsDto(
-            pet.Id,
-            pet.Name,
-            history.Select(v => new VaccinationDto(v.VaccineName, v.AdministeredDate, v.NextDoseDate)).ToList(),
-            _vaccinations.GetUpcoming(history)
-                .Select(v => new UpcomingVaccinationDto(v.VaccineName, v.NextDoseDate!.Value, v.NextDoseDate < today))
-                .ToList());
+        return ApiMapping.ToDto(pet, history, _vaccinations.GetUpcoming(history));
     }
 }

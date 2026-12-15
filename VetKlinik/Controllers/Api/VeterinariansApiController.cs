@@ -46,9 +46,6 @@ public class VeterinariansApiController : ControllerBase
         }
 
         var vets = await _appointments.GetAvailableVeterinariansAsync(serviceId, date);
-        return vets.Select(v => new AvailableVeterinarianDto(
-            v.Veterinarian.Id,
-            v.Veterinarian.Name,
-            v.Slots.Select(s => new TimeSlotDto(s.Start.ToString("HH:mm"), s.End.ToString("HH:mm"))).ToList())).ToList();
+        return vets.Select(ApiMapping.ToDto).ToList();
     }
 }

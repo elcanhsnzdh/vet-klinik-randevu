@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VetKlinik.Dtos;
@@ -31,7 +31,7 @@ public class AppointmentsApiController : ControllerBase
         return appointments
             .Where(a => status == null || a.Status == status)
             .Where(a => from == null || a.Date >= from)
-            .Select(ToDto)
+            .Select(ApiMapping.ToDto)
             .ToList();
     }
 
@@ -40,7 +40,7 @@ public class AppointmentsApiController : ControllerBase
     public async Task<ActionResult<AppointmentDto>> GetById(int id)
     {
         var appointment = await _appointments.GetForOwnerByIdAsync(id, CurrentUserId);
-        return appointment is null ? NotFound() : ToDto(appointment);
+        return appointment is null ? NotFound() : ApiMapping.ToDto(appointment);
     }
 
     // POST /api/appointments  -> 201, 400 (kural ihlali) veya 404 (hayvan sizin değil)
@@ -58,10 +58,6 @@ public class AppointmentsApiController : ControllerBase
         }
 
         var created = await _appointments.GetForOwnerByIdAsync(result.Id!.Value, CurrentUserId);
-        return CreatedAtAction(nameof(GetById), new { id = result.Id }, ToDto(created!));
+        return CreatedAtAction(nameof(GetById), new { id = result.Id }, ApiMapping.ToDto(created!));
     }
-
-    private static AppointmentDto ToDto(Appointment a) => new(
-        a.Id, a.Date, a.StartTime.ToString("HH:mm"), a.EndTime.ToString("HH:mm"), a.Status.ToString(),
-        a.Pet!.Name, a.Veterinarian!.FullName, a.Service!.Name, a.Price);
 }

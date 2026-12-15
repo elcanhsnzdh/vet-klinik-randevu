@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
+using VetKlinik.Mcp;
 using VetKlinik.Models;
 using VetKlinik.Services;
 
@@ -62,6 +63,14 @@ builder.Services.AddScoped<IReportService, ReportService>();
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
+// MCP sunucusu: araçlar Mcp/VetKlinikTools.cs içinde, /mcp adresinde Basic kimlik doğrulamasıyla korunur.
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpBasicAuthenticationHandler>(McpBasicAuthenticationHandler.SchemeName, null);
+builder.Services.AddMcpServer()
+    .WithHttpTransport(options => options.Stateless = true)
+    .WithTools<VetKlinikTools>();
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -100,6 +109,11 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+// Yalnızca "Üye" rolündeki doğrulanmış kullanıcılar MCP araçlarını çağırabilir.
+app.MapMcp("/mcp").RequireAuthorization(policy => policy
+    .AddAuthenticationSchemes(McpBasicAuthenticationHandler.SchemeName)
+    .RequireRole(AppRoles.Member));
 
 app.MapControllerRoute(
     name: "areas",
