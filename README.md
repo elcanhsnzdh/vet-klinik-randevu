@@ -4,7 +4,7 @@
 |---|---|
 | **Öğrenci numarası** | b221210557 |
 | **Adı soyadı** | Elcan Huseynzade |
-| **Ders grubu** | DERS_GRUBU_BURAYA |
+| **Ders grubu** | 1-B |
 | **GitHub bağlantısı** | https://github.com/elcanhsnzdh/vet-klinik-randevu |
 
 Web Programlama dersi dönem projesi. Proje bireysel yapılmıştır.
