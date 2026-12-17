@@ -44,31 +44,33 @@
 
 <h2 class="h5 mt-3">Müsaitlik Saatleri</h2>
 <div class="form-text mb-1">Her gün için bir aralık girilebilir. Aralık, klinik çalışma saatleri içinde olmalıdır.</div>
-<table class="table align-middle">
-    <thead>
-        <tr><th>Gün</th><th>Müsait</th><th>Başlangıç</th><th>Bitiş</th></tr>
-    </thead>
-    <tbody>
-        @for (var i = 0; i < Model.Availability.Count; i++)
-        {
-            <tr>
-                <td>
-                    <input type="hidden" asp-for="Availability[i].Day" />
-                    @TurkishDays.Name(Model.Availability[i].Day)
-                </td>
-                <td><input asp-for="Availability[i].Enabled" class="form-check-input" /></td>
-                <td>
-                    <input asp-for="Availability[i].StartTime" asp-format="{0:HH:mm}" type="time" class="form-control form-control-sm" />
-                    <span asp-validation-for="Availability[i].StartTime" class="text-danger"></span>
-                </td>
-                <td>
-                    <input asp-for="Availability[i].EndTime" asp-format="{0:HH:mm}" type="time" class="form-control form-control-sm" />
-                    <span asp-validation-for="Availability[i].EndTime" class="text-danger"></span>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr><th>Gün</th><th>Müsait</th><th>Başlangıç</th><th>Bitiş</th></tr>
+        </thead>
+        <tbody>
+            @for (var i = 0; i < Model.Availability.Count; i++)
+            {
+                <tr>
+                    <td>
+                        <input type="hidden" asp-for="Availability[i].Day" />
+                        @TurkishDays.Name(Model.Availability[i].Day)
+                    </td>
+                    <td><input asp-for="Availability[i].Enabled" class="form-check-input" /></td>
+                    <td>
+                        <input asp-for="Availability[i].StartTime" asp-format="{0:HH:mm}" type="time" class="form-control form-control-sm" />
+                        <span asp-validation-for="Availability[i].StartTime" class="text-danger"></span>
+                    </td>
+                    <td>
+                        <input asp-for="Availability[i].EndTime" asp-format="{0:HH:mm}" type="time" class="form-control form-control-sm" />
+                        <span asp-validation-for="Availability[i].EndTime" class="text-danger"></span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
 
 <h2 class="h5 mt-3">Giriş Hesabı</h2>
 @if (Model.LinkedEmail is not null)

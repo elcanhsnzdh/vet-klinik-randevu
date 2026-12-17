@@ -11,34 +11,34 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark app-navbar mb-4">
             <div class="container-fluid">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">VetKlinik</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                        aria-expanded="false" aria-label="Menüyü aç/kapat">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
                         @if (User.IsInRole(AppRoles.Admin))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="Admin" asp-controller="Home" asp-action="Index">Yönetim</a>
+                                <a class="nav-link" asp-area="Admin" asp-controller="Home" asp-action="Index">Yönetim</a>
                             </li>
                         }
                         @if (User.IsInRole(AppRoles.Member))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="Member" asp-controller="Home" asp-action="Index">Hesabım</a>
+                                <a class="nav-link" asp-area="Member" asp-controller="Home" asp-action="Index">Hesabım</a>
                             </li>
                         }
                         @if (User.IsInRole(AppRoles.Veterinarian))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="Vet" asp-controller="Home" asp-action="Index">Hekim Paneli</a>
+                                <a class="nav-link" asp-area="Vet" asp-controller="Home" asp-action="Index">Hekim Paneli</a>
                             </li>
                         }
                     </ul>
@@ -46,7 +46,7 @@
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <span class="navbar-text me-2">@User.Identity.Name</span>
+                                <span class="navbar-text me-2"><partial name="_UserName" /></span>
                             </li>
                             <li class="nav-item">
                                 <partial name="_LogoutButton" />
@@ -55,10 +55,10 @@
                         else
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+                                <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">Giriş Yap</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
+                                <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
                             </li>
                         }
                     </ul>
@@ -80,9 +80,9 @@
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
+    <footer class="footer text-muted">
         <div class="container">
-            &copy; 2026 - VetKlinik - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; 2026 - VetKlinik Randevu ve Hasta Takip Sistemi - <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

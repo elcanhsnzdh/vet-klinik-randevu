@@ -1,5 +1,5 @@
 @* Çıkış düğmesi tek yerde durur. asp-area="" şart: yoksa Admin/Member/Vet sayfalarında form
    /Admin/Account/Logout gibi olmayan bir adrese gider. method="post" ile anti-forgery token otomatik eklenir. *@
 <form method="post" asp-area="" asp-controller="Account" asp-action="Logout">
-    <button type="submit" class="btn btn-link nav-link text-dark">Çıkış Yap</button>
+    <button type="submit" class="btn btn-link nav-link">Çıkış Yap</button>
 </form>

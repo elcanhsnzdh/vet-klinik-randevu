@@ -1,8 +1,119 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="hero">
+    <h1 class="display-5">Patili dostunuz için kolay randevu</h1>
+    <p class="lead mb-4">
+        Hizmeti ve hekimi seçin, uygun saati görün, randevunuzu birkaç adımda alın.
+        Aşı takvimi ve muayene geçmişi tek yerde.
+    </p>
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <a asp-area="" asp-controller="Account" asp-action="Register" class="btn btn-accent btn-lg me-2 mb-2">Kayıt Ol</a>
+        <a asp-area="" asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg mb-2">Giriş Yap</a>
+    }
+    else if (User.IsInRole(AppRoles.Member))
+    {
+        <a asp-area="Member" asp-controller="Appointments" asp-action="Create" class="btn btn-accent btn-lg me-2 mb-2">Randevu Al</a>
+        <a asp-area="Member" asp-controller="Home" asp-action="Index" class="btn btn-outline-light btn-lg mb-2">Hesabım</a>
+    }
+    else if (User.IsInRole(AppRoles.Veterinarian))
+    {
+        <a asp-area="Vet" asp-controller="Appointments" asp-action="Index" class="btn btn-accent btn-lg mb-2">Randevularım</a>
+    }
+    else if (User.IsInRole(AppRoles.Admin))
+    {
+        <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="btn btn-accent btn-lg mb-2">Yönetim Paneli</a>
+    }
+</section>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <h2 class="h4 mb-3">Hızlı bağlantılar</h2>
+    <div class="row g-3 mb-4">
+        @if (User.IsInRole(AppRoles.Member))
+        {
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 panel-card"><div class="card-body">
+                    <h3 class="h6 card-title">Hayvanlarım</h3>
+                    <p class="card-text small">Hayvanlarınızı ekleyin ve güncelleyin.</p>
+                    <a asp-area="Member" asp-controller="Pets" asp-action="Index" class="stretched-link">Git</a>
+                </div></div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 panel-card"><div class="card-body">
+                    <h3 class="h6 card-title">Aşı Takvimim</h3>
+                    <p class="card-text small">Geçmiş ve yaklaşan aşılar.</p>
+                    <a asp-area="Member" asp-controller="Vaccinations" asp-action="Index" class="stretched-link">Git</a>
+                </div></div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 panel-card"><div class="card-body">
+                    <h3 class="h6 card-title">Randevularım</h3>
+                    <p class="card-text small">Randevularınız ve durumları.</p>
+                    <a asp-area="Member" asp-controller="Appointments" asp-action="Index" class="stretched-link">Git</a>
+                </div></div>
+            </div>
+        }
+        @if (User.IsInRole(AppRoles.Veterinarian))
+        {
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 panel-card"><div class="card-body">
+                    <h3 class="h6 card-title">Randevularım</h3>
+                    <p class="card-text small">Onaylayın, reddedin, muayeneyi tamamlayın.</p>
+                    <a asp-area="Vet" asp-controller="Appointments" asp-action="Index" class="stretched-link">Git</a>
+                </div></div>
+            </div>
+        }
+        @if (User.IsInRole(AppRoles.Admin))
+        {
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 panel-card"><div class="card-body">
+                    <h3 class="h6 card-title">Randevular</h3>
+                    <p class="card-text small">Tüm randevuları yönetin.</p>
+                    <a asp-area="Admin" asp-controller="Appointments" asp-action="Index" class="stretched-link">Git</a>
+                </div></div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 panel-card"><div class="card-body">
+                    <h3 class="h6 card-title">Hekimler</h3>
+                    <p class="card-text small">Hekimleri, hizmetlerini ve müsaitliğini yönetin.</p>
+                    <a asp-area="Admin" asp-controller="Veterinarians" asp-action="Index" class="stretched-link">Git</a>
+                </div></div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 panel-card"><div class="card-body">
+                    <h3 class="h6 card-title">Raporlar</h3>
+                    <p class="card-text small">Hizmete göre randevu sayısı ve ciro.</p>
+                    <a asp-area="Admin" asp-controller="Reports" asp-action="Index" class="stretched-link">Git</a>
+                </div></div>
+            </div>
+        }
+    </div>
+}
+
+<h2 class="h4 mb-3">Nasıl çalışır?</h2>
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <span class="step-number">1</span>
+            <h3 class="h6">Kayıt olun, hayvanınızı ekleyin</h3>
+            <p class="card-text small mb-0">Üye olun ve evcil hayvanınızın bilgilerini girin.</p>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <span class="step-number">2</span>
+            <h3 class="h6">Hizmet, hekim ve saat seçin</h3>
+            <p class="card-text small mb-0">Hekimin müsaitliği ve önceki randevular dikkate alınır; uygun saatler listelenir.</p>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <span class="step-number">3</span>
+            <h3 class="h6">Onay ve takip</h3>
+            <p class="card-text small mb-0">Randevunuz hekim onayına gider; muayene notlarını ve aşı takvimini buradan izleyin.</p>
+        </div></div>
+    </div>
 </div>
