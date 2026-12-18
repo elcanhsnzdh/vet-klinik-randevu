@@ -123,6 +123,8 @@ Entity yerine **DTO** döner; doğru HTTP durum kodlarını kullanır (200, 201,
 | `GET /api/appointments/{id}` | üye | Tek randevu (başkasınınki 404) |
 | `POST /api/appointments` | üye | Randevu oluşturur (201; kural ihlalinde 400) |
 | `GET /api/reports/services?from=&to=` | admin | Hizmet türüne göre randevu sayısı ve ciro |
+
+**Swagger:** Uygulama geliştirme ortamında (`dotnet run` varsayılanı) çalışırken `http://localhost:5222/swagger` adresinde tüm REST uçları listelenir ve denenebilir. Önce `POST /api/auth/login` ile giriş yapılır (çerez tarayıcıda saklanır), ardından diğer uçlar "Try it out" ile çağrılır.
 | `POST /api/auth/login` | herkes | Oturum çerezi verir |
 
 **Örnek istek: boş saati olan hekimler**

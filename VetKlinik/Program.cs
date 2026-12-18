@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 using VetKlinik.Data;
 using VetKlinik.Mcp;
 using VetKlinik.Models;
@@ -71,6 +72,18 @@ builder.Services.AddMcpServer()
     .WithHttpTransport(options => options.Stateless = true)
     .WithTools<VetKlinikTools>();
 
+// Swagger: yalnızca /api ile başlayan REST uçlarını belgeler (MVC sayfaları ve /mcp dahil değildir).
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Veteriner Kliniği REST API",
+        Version = "v1",
+        Description = "Çerezle kimlik doğrulama: önce POST /api/auth/login çağırın, sonra diğer uçları deneyin."
+    });
+    options.DocInclusionPredicate((_, api) => api.RelativePath?.StartsWith("api/", StringComparison.OrdinalIgnoreCase) == true);
+});
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -102,6 +115,13 @@ app.UseRequestLocalization(new RequestLocalizationOptions
     SupportedCultures = invariantCultures,
     SupportedUICultures = invariantCultures
 });
+
+// Swagger arayüzü: /swagger (yalnızca geliştirme ortamında, dotnet run varsayılanı budur).
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Veteriner Kliniği REST API v1"));
+}
 
 app.UseRouting();
 
