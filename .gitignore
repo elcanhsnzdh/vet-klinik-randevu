@@ -485,3 +485,8 @@ $RECYCLE.BIN/
 *.db-shm
 *.db-wal
 .claude/settings.local.json
+# Kiþisel dosyalar
+CLAUDE.md
+GUNLUK_ANLATIM.md
+GUNLUK_ISLEMLER.md
+SOHBET_KAYDI.md
